@@ -16,7 +16,7 @@
   html, body {
     width: 100%;
     height: 100%;
-    background: #0d0e11;
+    background: #0f1014;
     color: #f3f4f6;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     overflow: hidden;
@@ -26,16 +26,15 @@
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 10px 12px;
-    background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.04), transparent 45%), #0f1014;
+    padding: 26px 12px 10px 12px;
+    background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.045), transparent 45%), #0f1014;
     display: grid;
-    grid-template-columns: 1.05fr 1.25fr;
+    grid-template-columns: 1.05fr 1.32fr;
     grid-template-rows: auto 1fr auto;
-    gap: 6px 12px;
+    gap: 6px 10px;
     overflow: hidden;
   }
 
-  /* Декоративный паттерн в духе 8-ball */
   .widget::before {
     content: "";
     position: absolute;
@@ -57,20 +56,24 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    font-size: clamp(10px, 2.3vw, 13px);
+    font-size: clamp(10px, 2.2vw, 12.5px);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #9ca3af;
+    color: #a1a1aa;
     white-space: nowrap;
   }
 
-  .badge {
-    padding: 2px 7px;
+  .timer-pill {
+    padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #e5e7eb;
-    font-size: clamp(9px, 2vw, 11px);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: clamp(9.5px, 2vw, 11.5px);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    flex-shrink: 0;
   }
 
   .current-box {
@@ -82,22 +85,22 @@
   }
 
   .status-label {
-    font-size: clamp(10px, 2.4vw, 13px);
+    font-size: clamp(10px, 2.2vw, 12px);
     font-weight: 700;
-    color: #a1a1aa;
+    color: #9ca3af;
     text-transform: uppercase;
   }
 
   .current-title {
-    font-size: clamp(16px, 4.4vw, 24px);
+    font-size: clamp(16px, 4.2vw, 23px);
     font-weight: 800;
     line-height: 1.12;
     color: #ffffff;
   }
 
   .current-sub {
-    font-size: clamp(11px, 2.5vw, 13px);
-    color: #9ca3af;
+    font-size: clamp(10.5px, 2.3vw, 12.5px);
+    color: #cbd5e1;
     line-height: 1.25;
   }
 
@@ -105,7 +108,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
   }
 
@@ -116,15 +119,27 @@
     gap: 6px;
     padding: 2px 6px;
     border-radius: 6px;
-    font-size: clamp(10px, 2.4vw, 13px);
+    font-size: clamp(10px, 2.2vw, 12.5px);
     line-height: 1.2;
-    color: #d1d5db;
+    color: #e5e7eb;
     white-space: nowrap;
   }
 
   .lesson-row.active {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
     color: #ffffff;
+    font-weight: 700;
+  }
+
+  .lesson-row.canteen {
+    color: #fbbf24;
+    font-size: clamp(9.5px, 2vw, 11.5px);
+    padding: 1.5px 6px;
+  }
+
+  .lesson-row.canteen.active {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
     font-weight: 700;
   }
 
@@ -136,12 +151,12 @@
 
   .lesson-time {
     color: #9ca3af;
-    font-size: clamp(9px, 2.1vw, 12px);
+    font-size: clamp(9px, 1.9vw, 11px);
     flex-shrink: 0;
   }
 
   .lesson-row.active .lesson-time {
-    color: #e5e7eb;
+    color: #f3f4f6;
   }
 
   .footer-bar {
@@ -152,7 +167,7 @@
     gap: 8px;
     padding-top: 4px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: clamp(10px, 2.3vw, 12px);
+    font-size: clamp(10px, 2.1vw, 12px);
     color: #cbd5e1;
     white-space: nowrap;
     overflow: hidden;
@@ -168,6 +183,7 @@
 <div class="widget" id="widget"></div>
 
 <script>
+// 7 уроков по 40 мин, перемены по 10 мин; после 5-го урока (12:00-12:10) — столовая
 const BELLS = [
   ["08:00", "08:40"],
   ["08:50", "09:30"],
@@ -177,6 +193,14 @@ const BELLS = [
   ["12:10", "12:50"],
   ["13:00", "13:40"]
 ];
+
+const CANTEEN_SLOT = {
+  afterLesson: 4, // после 5-го урока (индекс 4)
+  start: "12:00",
+  end: "12:10",
+  icon: "🍽️",
+  name: "Столовая"
+};
 
 // 1 = Понедельник ... 5 = Пятница
 const SCHEDULE = {
@@ -242,6 +266,14 @@ function toMinutes(hhmm) {
   return h * 60 + m;
 }
 
+function formatDuration(mins) {
+  if (mins <= 0) return "0 мин";
+  if (mins < 60) return `${mins} мин`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h} ч ${m} мин` : `${h} ч`;
+}
+
 function render() {
   const now = new Date();
   const day = now.getDay(); // 0 = вс, 6 = сб
@@ -251,75 +283,115 @@ function render() {
   const displayDay = isWeekend ? 1 : day;
   const lessons = SCHEDULE[displayDay];
 
-  let activeIndex = -1;
-  let nextIndex = -1;
-
-  if (!isWeekend) {
-    for (let i = 0; i < BELLS.length; i++) {
-      const start = toMinutes(BELLS[i][0]);
-      const end = toMinutes(BELLS[i][1]);
-      if (curMin >= start && curMin <= end) {
-        activeIndex = i;
-        nextIndex = i + 1 < lessons.length ? i + 1 : -1;
-        break;
-      }
-      if (curMin < start && nextIndex === -1) {
-        nextIndex = i;
-      }
-    }
-  }
-
   let statusText = "РАСПИСАНИЕ";
+  let timerText = "";
   let mainTitle = "";
   let subText = "";
   let footerLeft = "";
   let footerRight = "";
+  let activeLessonIdx = -1;
+  let canteenActive = false;
 
   if (isWeekend) {
     const weekendWord = day === 6 ? "Суббота" : "Воскресенье";
     statusText = "ВЫХОДНОЙ";
+    timerText = "Сб–Вс выходной";
     mainTitle = "Выходной";
     subText = `${weekendWord} — уроков нет`;
     footerLeft = `Сегодня: ${weekendWord}`;
     footerRight = `Пн с ${BELLS[0][0]}: ${lessons[0][1]}`;
-  } else if (activeIndex !== -1) {
-    const [icon, name] = lessons[activeIndex];
-    statusText = `УРОК ${activeIndex + 1}`;
-    mainTitle = `${icon} ${name}`;
-    subText = `${BELLS[activeIndex][0]}–${BELLS[activeIndex][1]}`;
-    footerLeft = `${WEEKDAY_NAMES[day]}`;
-    footerRight = nextIndex !== -1
-      ? `Далее: ${lessons[nextIndex][0]} ${lessons[nextIndex][1]}`
-      : "Последний урок";
-  } else if (nextIndex !== -1) {
-    const [icon, name] = lessons[nextIndex];
-    statusText = nextIndex === 0 ? "СКОРО НАЧАЛО" : "ПЕРЕМЕНА";
-    mainTitle = `${icon} ${name}`;
-    subText = `Начало в ${BELLS[nextIndex][0]}`;
-    footerLeft = `${WEEKDAY_NAMES[day]}`;
-    footerRight = `Далее: ${icon} ${name}`;
   } else {
-    statusText = "УРОКИ ЗАВЕРШЕНЫ";
-    mainTitle = "Свободно";
-    subText = `${WEEKDAY_NAMES[day]} — на сегодня всё`;
-    footerLeft = `${WEEKDAY_NAMES[day]}`;
-    footerRight = "До завтра";
+    footerLeft = WEEKDAY_NAMES[day];
+    const firstStart = toMinutes(BELLS[0][0]);
+    const lastEnd = toMinutes(BELLS[BELLS.length - 1][1]);
+
+    if (curMin < firstStart) {
+      const diff = firstStart - curMin;
+      statusText = "ДО УРОКОВ";
+      timerText = `До звонка: ${formatDuration(diff)}`;
+      mainTitle = `${lessons[0][0]} ${lessons[0][1]}`;
+      subText = `1-й урок в ${BELLS[0][0]}`;
+      footerRight = `1-й урок: ${lessons[0][1]}`;
+    } else if (curMin >= lastEnd) {
+      statusText = "УРОКИ ЗАВЕРШЕНЫ";
+      timerText = "На сегодня всё";
+      mainTitle = "Свободно";
+      subText = "Звонки закончились";
+      footerRight = "До завтра";
+    } else {
+      for (let i = 0; i < BELLS.length; i++) {
+        const start = toMinutes(BELLS[i][0]);
+        const end = toMinutes(BELLS[i][1]);
+
+        if (curMin >= start && curMin < end) {
+          activeLessonIdx = i;
+          const left = end - curMin;
+          const [icon, name] = lessons[i];
+          statusText = `УРОК ${i + 1}`;
+          timerText = `До звонка: ${formatDuration(left)}`;
+          mainTitle = `${icon} ${name}`;
+          subText = `${BELLS[i][0]}–${BELLS[i][1]}`;
+
+          if (i === CANTEEN_SLOT.afterLesson) {
+            footerRight = `Далее: ${CANTEEN_SLOT.icon} ${CANTEEN_SLOT.name}`;
+          } else if (i + 1 < lessons.length) {
+            footerRight = `Далее: ${lessons[i + 1][0]} ${lessons[i + 1][1]}`;
+          } else {
+            footerRight = "Последний урок";
+          }
+          break;
+        }
+
+        if (i + 1 < BELLS.length) {
+          const nextStart = toMinutes(BELLS[i + 1][0]);
+          if (curMin >= end && curMin < nextStart) {
+            const left = nextStart - curMin;
+            const [nextIcon, nextName] = lessons[i + 1];
+
+            if (i === CANTEEN_SLOT.afterLesson) {
+              canteenActive = true;
+              statusText = "СТОЛОВАЯ";
+              timerText = `До звонка: ${formatDuration(left)}`;
+              mainTitle = `${CANTEEN_SLOT.icon} Столовая`;
+              subText = `${CANTEEN_SLOT.start}–${CANTEEN_SLOT.end} • далее ${nextName}`;
+              footerRight = `Урок ${i + 2}: ${nextIcon} ${nextName}`;
+            } else {
+              statusText = "ПЕРЕМЕНА (10 МИН)";
+              timerText = `До звонка: ${formatDuration(left)}`;
+              mainTitle = "Перемена";
+              subText = `До ${nextName} (${BELLS[i + 1][0]})`;
+              footerRight = `Далее: ${nextIcon} ${nextName}`;
+            }
+            break;
+          }
+        }
+      }
+    }
   }
 
-  const rowsHtml = lessons.map(([icon, name], idx) => {
-    const isActive = !isWeekend && idx === activeIndex;
-    return `
+  const listItems = [];
+  lessons.forEach(([icon, name], idx) => {
+    const isActive = !isWeekend && idx === activeLessonIdx;
+    listItems.push(`
       <div class="lesson-row ${isActive ? "active" : ""}">
         <span class="lesson-name">${icon} ${name}</span>
         <span class="lesson-time">${BELLS[idx][0]}-${BELLS[idx][1]}</span>
       </div>
-    `;
-  }).join("");
+    `);
+    if (idx === CANTEEN_SLOT.afterLesson) {
+      listItems.push(`
+        <div class="lesson-row canteen ${canteenActive ? "active" : ""}">
+          <span class="lesson-name">${CANTEEN_SLOT.icon} ${CANTEEN_SLOT.name}</span>
+          <span class="lesson-time">${CANTEEN_SLOT.start}-${CANTEEN_SLOT.end}</span>
+        </div>
+      `);
+    }
+  });
 
   document.getElementById("widget").innerHTML = `
     <div class="top-tag">
       <span>9-Б • ${statusText}</span>
-      <span class="badge">8</span>
+      <span class="timer-pill">${timerText}</span>
     </div>
     <div class="current-box">
       <div class="status-label">${statusText}</div>
@@ -327,7 +399,7 @@ function render() {
       <div class="current-sub">${subText}</div>
     </div>
     <div class="lessons-list">
-      ${rowsHtml}
+      ${listItems.join("")}
     </div>
     <div class="footer-bar">
       <span>${footerLeft}</span>
@@ -337,7 +409,7 @@ function render() {
 }
 
 render();
-setInterval(render, 30000);
+setInterval(render, 15000);
 </script>
 </body>
 </html>
