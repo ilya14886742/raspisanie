@@ -1,318 +1,343 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Расписание 9-Б</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+
   html, body {
     width: 100%;
     height: 100%;
-    background: transparent;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #ffffff;
+    background: #0d0e11;
+    color: #f3f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     overflow: hidden;
   }
 
   .widget {
+    position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 26px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    padding: 10px 12px;
+    background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.04), transparent 45%), #0f1014;
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px 12px;
+    overflow: hidden;
+  }
+
+  /* Декоративный паттерн в духе 8-ball */
+  .widget::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .widget > * {
     position: relative;
-    background-color: #090a0c;
-    background-image:
-      radial-gradient(circle at 12px 12px, rgba(255,255,255,0.08) 0 11px, transparent 12px),
-      radial-gradient(circle at 44px 36px, rgba(255,255,255,0.06) 0 11px, transparent 12px);
-    background-size: 64px 64px;
-    border: 1px solid rgba(255,255,255,0.08);
+    z-index: 1;
   }
 
-  .main {
+  .top-tag {
+    grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .left {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    max-width: 48%;
-  }
-
-  .lesson-num {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(10px, 2.3vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+    color: #9ca3af;
+    white-space: nowrap;
+  }
+
+  .badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+    font-size: clamp(9px, 2vw, 11px);
   }
 
   .current-box {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 4px 0;
-    background: rgba(0,0,0,0.45);
-    padding: 6px 10px;
-    border-radius: 14px;
-    backdrop-filter: blur(2px);
-  }
-
-  .current-emoji {
-    font-size: 26px;
-    line-height: 1;
-  }
-
-  .current-name {
-    font-size: 21px;
-    font-weight: 800;
-    line-height: 1.08;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
-    word-break: break-word;
-  }
-
-  .start-block {
-    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
-  }
-
-  .day-line {
-    font-size: 14px;
-    font-weight: 700;
-    color: #f3f4f6;
-  }
-
-  .start-time {
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.1;
-    margin-top: 2px;
-  }
-
-  .right {
-    display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    flex: 1;
-    max-width: 52%;
+    gap: 4px;
+    min-width: 0;
   }
 
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 6px;
-    border-radius: 8px;
-    font-size: 11.5px;
-    line-height: 1.25;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.95);
-  }
-
-  .row.active {
-    background: rgba(255, 255, 255, 0.14);
+  .status-label {
+    font-size: clamp(10px, 2.4vw, 13px);
     font-weight: 700;
+    color: #a1a1aa;
+    text-transform: uppercase;
   }
 
-  .row-left {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .row-time {
-    white-space: nowrap;
-    color: #d1d5db;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .row.active .row-time {
+  .current-title {
+    font-size: clamp(16px, 4.4vw, 24px);
+    font-weight: 800;
+    line-height: 1.12;
     color: #ffffff;
   }
 
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding-top: 6px;
-    font-size: 16px;
-    font-weight: 800;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .current-sub {
+    font-size: clamp(11px, 2.5vw, 13px);
+    color: #9ca3af;
+    line-height: 1.25;
   }
 
-  .footer span.muted {
+  .lessons-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .lesson-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: clamp(10px, 2.4vw, 13px);
+    line-height: 1.2;
+    color: #d1d5db;
+    white-space: nowrap;
+  }
+
+  .lesson-row.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .lesson-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .lesson-time {
     color: #9ca3af;
-    font-weight: 600;
-    font-size: 14px;
+    font-size: clamp(9px, 2.1vw, 12px);
+    flex-shrink: 0;
+  }
+
+  .lesson-row.active .lesson-time {
+    color: #e5e7eb;
+  }
+
+  .footer-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: clamp(10px, 2.3vw, 12px);
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .footer-bar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>
 </head>
 <body>
-<div class="widget" id="widget">
-  <div class="main">
-    <div class="left">
-      <div class="lesson-num" id="lessonNum">УРОК 1</div>
-      <div class="current-box">
-        <div class="current-emoji" id="curEmoji">💬</div>
-        <div class="current-name" id="curName">Разговоры</div>
-      </div>
-      <div class="start-block">
-        <div class="day-line" id="dayLine">Понедельник, начало в</div>
-        <div class="start-time" id="startTime">8:00</div>
-      </div>
-    </div>
-    <div class="right" id="rows"></div>
-  </div>
-  <div class="footer" id="footer">Далее: —</div>
-</div>
+<div class="widget" id="widget"></div>
 
 <script>
-  const BELLS = [
-    ["8:00", "8:40"],
-    ["8:50", "9:30"],
-    ["9:40", "10:20"],
-    ["10:30", "11:10"],
-    ["11:20", "12:00"],
-    ["12:10", "12:50"],
-    ["13:00", "13:40"],
-    ["13:50", "14:30"],
-  ];
+const BELLS = [
+  ["08:00", "08:40"],
+  ["08:50", "09:30"],
+  ["09:40", "10:20"],
+  ["10:30", "11:10"],
+  ["11:20", "12:00"],
+  ["12:10", "12:50"],
+  ["13:00", "13:40"]
+];
 
-  const SCHEDULE = {
-    1: [
-      { emoji: "💬", title: "Разговоры" },
-      { emoji: "🌍", title: "География" },
-      { emoji: "➗", title: "Алгебра" },
-      { emoji: "📝", title: "Русск. язык" },
-      { emoji: "💻", title: "Труд/информ." },
-      { emoji: "📚", title: "Литература" },
-      { emoji: "⚡", title: "Физика" },
-    ],
-    2: [
-      { emoji: "🧪", title: "Химия" },
-      { emoji: "📐", title: "Геометрия" },
-      { emoji: "🛡️", title: "ОБЗР" },
-      { emoji: "💻", title: "Информ./труд" },
-      { emoji: "🏛️", title: "История" },
-      { emoji: "⚽", title: "Физ-ра" },
-      { emoji: "⚖️", title: "Обществозн." },
-    ],
-    3: [
-      { emoji: "🧬", title: "Биология" },
-      { emoji: "📝", title: "Русский язык" },
-      { emoji: "🏛️", title: "История" },
-      { emoji: "⚡", title: "Физика" },
-      { emoji: "🌍", title: "География" },
-      { emoji: "➗", title: "Алгебра" },
-      { emoji: "🇬🇧", title: "Англ. язык" },
-    ],
-    4: [
-      { emoji: "🧬", title: "Биология" },
-      { emoji: "📚", title: "Литература" },
-      { emoji: "⚡", title: "Физика" },
-      { emoji: "📐", title: "Геометрия" },
-      { emoji: "⚽", title: "Физ-ра" },
-    ],
-    5: [
-      { emoji: "🇬🇧", title: "Англ. язык" },
-      { emoji: "➗", title: "Алгебра" },
-      { emoji: "🧪", title: "Химия" },
-      { emoji: "📚", title: "Литература" },
-      { emoji: "📊", title: "Вероятн. и стат." },
-      { emoji: "📝", title: "Рус. язык" },
-    ],
-  };
+// 1 = Понедельник ... 5 = Пятница
+const SCHEDULE = {
+  1: [
+    ["💬", "Разговоры"],
+    ["🌍", "География"],
+    ["➗", "Алгебра"],
+    ["📝", "Русский яз."],
+    ["🛠️", "Труд / Инф."],
+    ["📚", "Литература"],
+    ["⚡", "Физика"]
+  ],
+  2: [
+    ["📐", "Геометрия"],
+    ["🇬🇧", "Английский"],
+    ["🧪", "Химия"],
+    ["🧬", "Биология"],
+    ["📜", "История"],
+    ["🏃", "Физкультура"],
+    ["🎨", "ИЗО / Музыка"]
+  ],
+  3: [
+    ["➗", "Алгебра"],
+    ["📝", "Русский яз."],
+    ["⚡", "Физика"],
+    ["🇬🇧", "Английский"],
+    ["🌍", "География"],
+    ["💻", "Информатика"],
+    ["📚", "Литература"]
+  ],
+  4: [
+    ["📐", "Геометрия"],
+    ["📜", "История"],
+    ["🧪", "Химия"],
+    ["🏃", "Физкультура"],
+    ["📝", "Русский яз."],
+    ["🧬", "Биология"],
+    ["➗", "Алгебра"]
+  ],
+  5: [
+    ["📚", "Литература"],
+    ["⚡", "Физика"],
+    ["🇬🇧", "Английский"],
+    ["📜", "История"],
+    ["➗", "Алгебра"],
+    ["🏃", "Физкультура"],
+    ["🧩", "Классный час"]
+  ]
+};
 
-  const DAYS = {
-    1: "Понедельник",
-    2: "Вторник",
-    3: "Среда",
-    4: "Четверг",
-    5: "Пятница",
-  };
+const WEEKDAY_NAMES = {
+  0: "Воскресенье",
+  1: "Понедельник",
+  2: "Вторник",
+  3: "Среда",
+  4: "Четверг",
+  5: "Пятница",
+  6: "Суббота"
+};
 
-  function toMin(str) {
-    const [h, m] = str.split(":").map(Number);
-    return h * 60 + m;
-  }
+function toMinutes(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
 
-  function render() {
-    const params = new URLSearchParams(location.search);
-    const now = new Date();
+function render() {
+  const now = new Date();
+  const day = now.getDay(); // 0 = вс, 6 = сб
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const isWeekend = day === 0 || day === 6;
 
-    let day = Number(params.get("day")) || now.getDay();
-    if (!SCHEDULE[day]) day = 1;
+  const displayDay = isWeekend ? 1 : day;
+  const lessons = SCHEDULE[displayDay];
 
-    const curMin = params.get("min")
-      ? Number(params.get("min"))
-      : now.getHours() * 60 + now.getMinutes();
+  let activeIndex = -1;
+  let nextIndex = -1;
 
-    const lessons = SCHEDULE[day].map((item, idx) => {
-      const [start, end] = BELLS[idx] || ["00:00", "00:00"];
-      return {
-        ...item,
-        num: idx + 1,
-        start,
-        end,
-        startMin: toMin(start),
-        endMin: toMin(end),
-      };
-    });
-
-    let activeIdx = lessons.findIndex((l) => curMin >= l.startMin && curMin <= l.endMin);
-    if (activeIdx === -1) {
-      const upcoming = lessons.findIndex((l) => curMin < l.startMin);
-      activeIdx = upcoming !== -1 ? upcoming : 0;
-    }
-
-    const active = lessons[activeIdx];
-    const next = lessons[activeIdx + 1] || null;
-
-    document.getElementById("lessonNum").textContent = `УРОК ${active.num}`;
-    document.getElementById("curEmoji").textContent = active.emoji;
-    document.getElementById("curName").textContent = active.title;
-    document.getElementById("dayLine").textContent = `${DAYS[day]}, начало в`;
-    document.getElementById("startTime").textContent = active.start;
-
-    const rowsEl = document.getElementById("rows");
-    rowsEl.innerHTML = lessons
-      .map((l, i) => `
-        <div class="row ${i === activeIdx ? "active" : ""}">
-          <div class="row-left">
-            <span>${l.emoji}</span>
-            <span>${l.title}</span>
-          </div>
-          <div class="row-time">${l.start}-${l.end}</div>
-        </div>
-      `)
-      .join("");
-
-    const footerEl = document.getElementById("footer");
-    if (next) {
-      footerEl.innerHTML = `Далее: <span>${next.emoji}</span> <span>${next.title}</span>`;
-    } else {
-      footerEl.innerHTML = `Далее: <span class="muted">Уроки на сегодня закончились</span>`;
+  if (!isWeekend) {
+    for (let i = 0; i < BELLS.length; i++) {
+      const start = toMinutes(BELLS[i][0]);
+      const end = toMinutes(BELLS[i][1]);
+      if (curMin >= start && curMin <= end) {
+        activeIndex = i;
+        nextIndex = i + 1 < lessons.length ? i + 1 : -1;
+        break;
+      }
+      if (curMin < start && nextIndex === -1) {
+        nextIndex = i;
+      }
     }
   }
 
-  render();
-  setInterval(render, 30000);
+  let statusText = "РАСПИСАНИЕ";
+  let mainTitle = "";
+  let subText = "";
+  let footerLeft = "";
+  let footerRight = "";
+
+  if (isWeekend) {
+    const weekendWord = day === 6 ? "Суббота" : "Воскресенье";
+    statusText = "ВЫХОДНОЙ";
+    mainTitle = "Выходной";
+    subText = `${weekendWord} — уроков нет`;
+    footerLeft = `Сегодня: ${weekendWord}`;
+    footerRight = `Пн с ${BELLS[0][0]}: ${lessons[0][1]}`;
+  } else if (activeIndex !== -1) {
+    const [icon, name] = lessons[activeIndex];
+    statusText = `УРОК ${activeIndex + 1}`;
+    mainTitle = `${icon} ${name}`;
+    subText = `${BELLS[activeIndex][0]}–${BELLS[activeIndex][1]}`;
+    footerLeft = `${WEEKDAY_NAMES[day]}`;
+    footerRight = nextIndex !== -1
+      ? `Далее: ${lessons[nextIndex][0]} ${lessons[nextIndex][1]}`
+      : "Последний урок";
+  } else if (nextIndex !== -1) {
+    const [icon, name] = lessons[nextIndex];
+    statusText = nextIndex === 0 ? "СКОРО НАЧАЛО" : "ПЕРЕМЕНА";
+    mainTitle = `${icon} ${name}`;
+    subText = `Начало в ${BELLS[nextIndex][0]}`;
+    footerLeft = `${WEEKDAY_NAMES[day]}`;
+    footerRight = `Далее: ${icon} ${name}`;
+  } else {
+    statusText = "УРОКИ ЗАВЕРШЕНЫ";
+    mainTitle = "Свободно";
+    subText = `${WEEKDAY_NAMES[day]} — на сегодня всё`;
+    footerLeft = `${WEEKDAY_NAMES[day]}`;
+    footerRight = "До завтра";
+  }
+
+  const rowsHtml = lessons.map(([icon, name], idx) => {
+    const isActive = !isWeekend && idx === activeIndex;
+    return `
+      <div class="lesson-row ${isActive ? "active" : ""}">
+        <span class="lesson-name">${icon} ${name}</span>
+        <span class="lesson-time">${BELLS[idx][0]}-${BELLS[idx][1]}</span>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("widget").innerHTML = `
+    <div class="top-tag">
+      <span>9-Б • ${statusText}</span>
+      <span class="badge">8</span>
+    </div>
+    <div class="current-box">
+      <div class="status-label">${statusText}</div>
+      <div class="current-title">${mainTitle}</div>
+      <div class="current-sub">${subText}</div>
+    </div>
+    <div class="lessons-list">
+      ${rowsHtml}
+    </div>
+    <div class="footer-bar">
+      <span>${footerLeft}</span>
+      <span>${footerRight}</span>
+    </div>
+  `;
+}
+
+render();
+setInterval(render, 30000);
 </script>
 </body>
 </html>
