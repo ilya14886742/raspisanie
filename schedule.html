@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Расписание 9-Б</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .widget {
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    background-color: #090a0c;
+    background-image:
+      radial-gradient(circle at 12px 12px, rgba(255,255,255,0.08) 0 11px, transparent 12px),
+      radial-gradient(circle at 44px 36px, rgba(255,255,255,0.06) 0 11px, transparent 12px);
+    background-size: 64px 64px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 48%;
+  }
+
+  .lesson-num {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+  }
+
+  .current-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    background: rgba(0,0,0,0.45);
+    padding: 6px 10px;
+    border-radius: 14px;
+    backdrop-filter: blur(2px);
+  }
+
+  .current-emoji {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .current-name {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.08;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+    word-break: break-word;
+  }
+
+  .start-block {
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+  }
+
+  .day-line {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f3f4f6;
+  }
+
+  .start-time {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+
+  .right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    flex: 1;
+    max-width: 52%;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+  }
+
+  .row.active {
+    background: rgba(255, 255, 255, 0.14);
+    font-weight: 700;
+  }
+
+  .row-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-time {
+    white-space: nowrap;
+    color: #d1d5db;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row.active .row-time {
+    color: #ffffff;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-top: 6px;
+    font-size: 16px;
+    font-weight: 800;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .footer span.muted {
+    color: #9ca3af;
+    font-weight: 600;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+  <div class="main">
+    <div class="left">
+      <div class="lesson-num" id="lessonNum">УРОК 1</div>
+      <div class="current-box">
+        <div class="current-emoji" id="curEmoji">💬</div>
+        <div class="current-name" id="curName">Разговоры</div>
+      </div>
+      <div class="start-block">
+        <div class="day-line" id="dayLine">Понедельник, начало в</div>
+        <div class="start-time" id="startTime">8:00</div>
+      </div>
+    </div>
+    <div class="right" id="rows"></div>
+  </div>
+  <div class="footer" id="footer">Далее: —</div>
+</div>
+
+<script>
+  const BELLS = [
+    ["8:00", "8:40"],
+    ["8:50", "9:30"],
+    ["9:40", "10:20"],
+    ["10:30", "11:10"],
+    ["11:20", "12:00"],
+    ["12:10", "12:50"],
+    ["13:00", "13:40"],
+    ["13:50", "14:30"],
+  ];
+
+  const SCHEDULE = {
+    1: [
+      { emoji: "💬", title: "Разговоры" },
+      { emoji: "🌍", title: "География" },
+      { emoji: "➗", title: "Алгебра" },
+      { emoji: "📝", title: "Русск. язык" },
+      { emoji: "💻", title: "Труд/информ." },
+      { emoji: "📚", title: "Литература" },
+      { emoji: "⚡", title: "Физика" },
+    ],
+    2: [
+      { emoji: "🧪", title: "Химия" },
+      { emoji: "📐", title: "Геометрия" },
+      { emoji: "🛡️", title: "ОБЗР" },
+      { emoji: "💻", title: "Информ./труд" },
+      { emoji: "🏛️", title: "История" },
+      { emoji: "⚽", title: "Физ-ра" },
+      { emoji: "⚖️", title: "Обществозн." },
+    ],
+    3: [
+      { emoji: "🧬", title: "Биология" },
+      { emoji: "📝", title: "Русский язык" },
+      { emoji: "🏛️", title: "История" },
+      { emoji: "⚡", title: "Физика" },
+      { emoji: "🌍", title: "География" },
+      { emoji: "➗", title: "Алгебра" },
+      { emoji: "🇬🇧", title: "Англ. язык" },
+    ],
+    4: [
+      { emoji: "🧬", title: "Биология" },
+      { emoji: "📚", title: "Литература" },
+      { emoji: "⚡", title: "Физика" },
+      { emoji: "📐", title: "Геометрия" },
+      { emoji: "⚽", title: "Физ-ра" },
+    ],
+    5: [
+      { emoji: "🇬🇧", title: "Англ. язык" },
+      { emoji: "➗", title: "Алгебра" },
+      { emoji: "🧪", title: "Химия" },
+      { emoji: "📚", title: "Литература" },
+      { emoji: "📊", title: "Вероятн. и стат." },
+      { emoji: "📝", title: "Рус. язык" },
+    ],
+  };
+
+  const DAYS = {
+    1: "Понедельник",
+    2: "Вторник",
+    3: "Среда",
+    4: "Четверг",
+    5: "Пятница",
+  };
+
+  function toMin(str) {
+    const [h, m] = str.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function render() {
+    const params = new URLSearchParams(location.search);
+    const now = new Date();
+
+    let day = Number(params.get("day")) || now.getDay();
+    if (!SCHEDULE[day]) day = 1;
+
+    const curMin = params.get("min")
+      ? Number(params.get("min"))
+      : now.getHours() * 60 + now.getMinutes();
+
+    const lessons = SCHEDULE[day].map((item, idx) => {
+      const [start, end] = BELLS[idx] || ["00:00", "00:00"];
+      return {
+        ...item,
+        num: idx + 1,
+        start,
+        end,
+        startMin: toMin(start),
+        endMin: toMin(end),
+      };
+    });
+
+    let activeIdx = lessons.findIndex((l) => curMin >= l.startMin && curMin <= l.endMin);
+    if (activeIdx === -1) {
+      const upcoming = lessons.findIndex((l) => curMin < l.startMin);
+      activeIdx = upcoming !== -1 ? upcoming : 0;
+    }
+
+    const active = lessons[activeIdx];
+    const next = lessons[activeIdx + 1] || null;
+
+    document.getElementById("lessonNum").textContent = `УРОК ${active.num}`;
+    document.getElementById("curEmoji").textContent = active.emoji;
+    document.getElementById("curName").textContent = active.title;
+    document.getElementById("dayLine").textContent = `${DAYS[day]}, начало в`;
+    document.getElementById("startTime").textContent = active.start;
+
+    const rowsEl = document.getElementById("rows");
+    rowsEl.innerHTML = lessons
+      .map((l, i) => `
+        <div class="row ${i === activeIdx ? "active" : ""}">
+          <div class="row-left">
+            <span>${l.emoji}</span>
+            <span>${l.title}</span>
+          </div>
+          <div class="row-time">${l.start}-${l.end}</div>
+        </div>
+      `)
+      .join("");
+
+    const footerEl = document.getElementById("footer");
+    if (next) {
+      footerEl.innerHTML = `Далее: <span>${next.emoji}</span> <span>${next.title}</span>`;
+    } else {
+      footerEl.innerHTML = `Далее: <span class="muted">Уроки на сегодня закончились</span>`;
+    }
+  }
+
+  render();
+  setInterval(render, 30000);
+</script>
+</body>
+</html>
